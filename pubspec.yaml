@@ -1,0 +1,29 @@
+name: amharic_datepicker
+description: >-
+  An Ethiopian (Amharic) date picker for Flutter: Ethiopian and Gregorian
+  calendars, time, date ranges, Ge'ez numerals, dual-calendar view, light and
+  dark themes. The Flutter version of the amharic-datepicker React component.
+version: 1.3.0
+homepage: https://github.com/mikiyasET/amharic-datepicker-flutter
+repository: https://github.com/mikiyasET/amharic-datepicker-flutter
+issue_tracker: https://github.com/mikiyasET/amharic-datepicker-flutter/issues
+topics:
+  - ethiopian
+  - calendar
+  - datepicker
+  - amharic
+  - date
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  amharic_datepicker_utils: ^1.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

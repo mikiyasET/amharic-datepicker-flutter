@@ -1,0 +1,13 @@
+# Same as .gitignore, plus repository-only files that are not part of the package.
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.DS_Store
+pubspec_overrides.yaml
+example/pubspec_overrides.yaml
+.github/
+assets/

@@ -1,0 +1,13 @@
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.DS_Store
+
+# Local development only: point the picker (and its example) at a local checkout of
+# amharic_datepicker_utils, e.g. ../amharic-datepicker-utils-dart. Never committed or published.
+pubspec_overrides.yaml
+example/pubspec_overrides.yaml
