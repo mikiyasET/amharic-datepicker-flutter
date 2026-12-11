@@ -1,1 +1,6 @@
 include: package:flutter_lints/flutter.yaml
+
+# Listed here so newer Flutter releases don't rewrite this file during `flutter pub get`.
+analyzer:
+  exclude:
+    - build/**
