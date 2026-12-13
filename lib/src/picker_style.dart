@@ -1,7 +1,7 @@
 // Colors, shapes and sizes of AmharicDatePicker, taken from the React
 // component's AmharicDatePicker.css (the light and dark themes, the ten named
 // themes and the three sizes).
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'picker_types.dart';
 
@@ -907,6 +907,92 @@ class PickerPalette {
                   color: primary.withValues(
                       alpha: theme == PickerTheme.kelal ? 0.08 : 0.18),
                   spreadRadius: 3),
+            ],
+    );
+  }
+
+  /// Colors from the app's [Theme] (see `AmharicDatePicker.matchAppTheme`).
+  /// [primaryColor] and [custom] still apply on top.
+  factory PickerPalette.fromApp(
+    ThemeData app, {
+    required PickerTheme theme,
+    Color? primaryColor,
+    CustomColors? custom,
+  }) {
+    final cs = app.colorScheme;
+    final c = custom ?? const CustomColors();
+    final primary = primaryColor ?? cs.primary;
+    final onPrimary = primaryColor == null
+        ? cs.onPrimary
+        : (ThemeData.estimateBrightnessForColor(primary) == Brightness.dark
+            ? const Color(0xFFFFFFFF)
+            : const Color(0xFF000000));
+    final text = c.text ?? cs.onSurface;
+    final muted = cs.onSurfaceVariant;
+    final disabled = cs.onSurface.withValues(alpha: 0.38);
+    final hover = cs.onSurface.withValues(alpha: 0.08);
+    final border = cs.outlineVariant;
+    final selectedText = c.selectedText ?? onPrimary;
+    final look = PickerLook.of(theme);
+    return PickerPalette._(
+      primary: primary,
+      text: text,
+      selectedText: selectedText,
+      hoverBg: c.hoverBg ?? hover,
+      hoverText: c.hoverText ?? text,
+      selectedHoverText: c.selectedHoverText ?? selectedText,
+      disabledText: c.disabledText ?? disabled,
+      monthHeader: c.monthHeader ?? text,
+      saveBg: c.saveBtnBg ?? primary,
+      saveText: c.saveBtnText ?? onPrimary,
+      saveBorder: null,
+      cancelBg: c.cancelBtnBg ?? cs.surface,
+      cancelText: c.cancelBtnText ?? text,
+      cancelBorder: cs.outline,
+      todayBg: c.todayBtnBg ?? const Color(0x00000000),
+      todayText: c.todayBtnText ?? primary,
+      inRangeBg: c.inRangeBg ?? primary.withValues(alpha: 0.16),
+      todayIndicator: c.todayIndicator ?? primary,
+      inputBg: c.inputBg ?? cs.surface,
+      inputBorder: c.inputBorder ?? cs.outline,
+      inputFocusBorder: c.inputFocusBorder ?? primary,
+      inputDisabledBg: cs.onSurface.withValues(alpha: 0.04),
+      inputDisabledText: disabled,
+      placeholder: app.hintColor,
+      popupBg: cs.surface,
+      popupGradient: null,
+      popupBorder: border,
+      headerBg: null,
+      headerGradient: null,
+      dayText: c.text ?? text,
+      emptyDayText: c.disabledText ?? disabled,
+      weekday: muted,
+      iconButton: muted,
+      iconHover: primary,
+      pillHoverBg: hover,
+      pillHoverText: primary,
+      timeSectionBg: cs.surfaceContainerHighest.withValues(alpha: 0.4),
+      timeBorder: border,
+      selectBg: cs.surface,
+      selectBorder: border,
+      selectText: text,
+      mutedText: muted,
+      actionsBg: cs.surface,
+      divider: app.dividerColor,
+      ink: null,
+      popupShadow: const [
+        BoxShadow(
+            color: Color(0x1F000000),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+            spreadRadius: -4),
+      ],
+      selectedShadow: const [],
+      buttonShadow: const [],
+      inputFocusShadow: look.hardShadow
+          ? [BoxShadow(color: text, offset: const Offset(3, 3))]
+          : [
+              BoxShadow(color: primary.withValues(alpha: 0.18), spreadRadius: 3)
             ],
     );
   }

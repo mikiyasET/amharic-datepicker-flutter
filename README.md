@@ -119,6 +119,8 @@ tapping a day commits at once.
 
 ## Widget options
 
+Options left out come from the app's [`AmharicDatePickerTheme`](#app-wide-defaults) when it sets them, else the default shown.
+
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `value` | `Object?` | `unset` | Selected date (see *Values*). `null` = empty; leave out to let the picker manage its own state. |
@@ -149,6 +151,16 @@ tapping a day commits at once.
 | `primaryColor` | `Color?` | teal `#0B7077` | Selections and accents. |
 | `customColors` | `CustomColors?` | | `text`, `selectedText`, `hoverBg`, `hoverText`, `selectedHoverText`, `disabledText`, `monthHeader`, `saveBtnBg`, `saveBtnText`, `cancelBtnBg`, `cancelBtnText`, `todayBtnBg`, `todayBtnText`, `todayIndicator`, `inRangeBg`, `inputBg`, `inputBorder`, `inputFocusBorder`. |
 | `size` | `PickerSize` | `medium` | `small` (270 px), `medium` (320 px) or `large` (360 px). |
+| `expand` | `bool` | `false` | The field fills the available width instead of stopping at the `size` width. The popup keeps the `size` width. |
+| `inputDecoration` | `InputDecoration?` | | Draw the field as a Material `TextField` with this decoration, merged with your app's `InputDecorationTheme` (see [Matching your app's fields](#matching-your-apps-fields)). |
+| `inputStyle` | `TextStyle?` | | Style of the field text, merged over the picker's own (or your theme's, with `inputDecoration`). |
+| `iconColor` | `Color?` | slate `#64748B` | Color of the clear and calendar buttons in the field. |
+| `matchAppTheme` | `bool` | `false` | Popup colors and Save / Cancel / Today buttons from your app's `Theme` (see [Match the app's colors and buttons](#match-the-apps-colors-and-buttons)). |
+| `popupDecoration` | `BoxDecoration?` | | Popup background, radius, border and shadow; unset parts keep the theme's. |
+| `saveButtonStyle` / `cancelButtonStyle` / `todayButtonStyle` | `ButtonStyle?` | | Make that button a `FilledButton` / `OutlinedButton` / `TextButton` with this style. |
+| `width` / `height` | `double?` | | Fix the field's size (see [Size](#size)). |
+| `prefixIcon` / `suffixIcon` | `Widget?` | | Before the text / before the clear and calendar buttons. |
+| `closeOnScrollAway` | `bool` | `true` | Close (keeping the pick) when the page scrolls the field mostly out of view. |
 | `focusNode`, `autofocus` | | | Focus of the text field. |
 | `onFocus` / `onBlur` | `VoidCallback?` | | The text field gained / lost focus. |
 | `semanticLabel` | `String?` | | Accessibility label of the field. |
@@ -156,13 +168,116 @@ tapping a day commits at once.
 
 With `allowManualInput: true`, on Android and iOS the first tap on the field opens the calendar
 without the on-screen keyboard, which would cover it. Tap the field again while the calendar is
-open to type a date. A tap outside the popup saves and closes it; scrolling the page does not
-close it, and the popup moves with the field. The popup
-moves left when the field is too close to the right edge of the screen, and up
-or down when it fits neither below nor above the field.
+open to type a date. A tap outside the popup saves and closes it.
+
+While the page scrolls the popup stays open and follows the field like a native dropdown: on
+every scroll, and when the keyboard opens or the window resizes, it goes below or above the field,
+whichever has room, and stays inside the safe area and above the keyboard. It also moves left
+when the field is too close to the right edge of the screen. When the field scrolls mostly out of
+view (less than half of it showing), the popup closes the same way a tap outside does: the day
+(and time) picked so far is saved and `onChange` is called; nothing is lost. To keep it open
+instead, pass `closeOnScrollAway: false`.
 
 In the popup, tap the month name for a month grid and the year for a 12-year grid; ‹ and ›
 move by a month, a year or 12 years.
+
+### Matching your app's fields
+
+By default the field has the picker's own look: its theme's border, radius and focus glow, at the
+`size` width. To make it look like the other inputs in your app, give it an `inputDecoration`.
+The field is then a normal Material `TextField`: your `InputDecorationTheme` (fill, borders,
+radius, `contentPadding`, hint style) applies, and so does anything you set in the decoration.
+
+```dart
+AmharicDatePicker(
+  value: date,
+  onChange: (v) => setState(() => date = v as EthDateValue?),
+  expand: true, // fill the form row like the fields around it
+  inputDecoration: const InputDecoration(
+    labelText: 'Delivery date',
+    prefixIcon: Icon(Icons.event_outlined, size: 18),
+  ),
+  inputStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
+  iconColor: Colors.grey,
+)
+```
+
+- The clear and calendar buttons become the decoration's `suffixIcon`. Hide them with
+  `clearable: false` and `showCalendarIcon: false`. Your own `suffixIcon` (in the decoration or
+  the `suffixIcon` option) sits before them; `prefixIcon` works in both places too.
+- `hintText` defaults to `placeholder`, and `errorText` to the picker's `errorText` (or the form
+  field's validator message).
+- Tapping the field (prefix icon included) opens the calendar just like the built-in field; the
+  popup, the tap-outside save and the phone keyboard behave the same.
+
+### Size
+
+The field takes whatever size the layout gives it. By default it is as wide as the `size`
+(270, 320 or 360 px), but a tight width from its parent (a `SizedBox`, an `Expanded` in a `Row`)
+always wins, `expand: true` fills the available width, and `width` / `height` fix it. With
+`inputDecoration` the height comes from the decoration (`contentPadding`, `isDense`,
+`constraints`), and `height` becomes its `constraints`. The popup keeps the `size` width.
+
+`prefixIcon` and `suffixIcon` work with and without `inputDecoration`. A suffix sits before the
+clear and calendar buttons; tapping the prefix opens the calendar.
+
+### Match the app's colors and buttons
+
+`matchAppTheme: true` takes the popup's colors from your `Theme`: `colorScheme.primary` /
+`onPrimary` for the selection and Save, `colorScheme.surface` for the background, `onSurface`
+for text, `outline` / `outlineVariant` and `dividerColor` for borders. Save, Cancel and Today
+become your app's `FilledButton`, `OutlinedButton` and `TextButton`, styled by your button
+themes. `theme` still sets the shapes, and `primaryColor` / `customColors` still apply on top.
+
+To style single parts instead:
+
+- `popupDecoration`: a `BoxDecoration` for the popup. Its `color`, `gradient`, `borderRadius`,
+  `border` and `boxShadow` replace the theme's; anything left `null` keeps the theme's.
+- `saveButtonStyle`, `cancelButtonStyle`, `todayButtonStyle`: a `ButtonStyle` makes that button a
+  `FilledButton` / `OutlinedButton` / `TextButton` with this style over your app's button theme.
+
+Buttons are always as wide as their labels. When a label cannot fit (long custom `labels` on a
+small picker), the buttons scale down instead of cutting the text.
+
+### App-wide defaults
+
+Set options once for every picker in the app instead of wrapping the widget. Options a picker
+leaves `null` are looked up in this order: the picker's own value → the nearest
+`AmharicDatePickerTheme` → the `AmharicDatePickerThemeData` in `ThemeData.extensions` → the
+built-in default.
+
+```dart
+MaterialApp(
+  theme: ThemeData(
+    extensions: const [
+      AmharicDatePickerThemeData(
+        valueType: PickerValueType.date, // onChange gives DateTime
+        matchAppTheme: true,
+        expand: true,
+        inputDecoration: InputDecoration(),
+        prefixIcon: Icon(Icons.event_outlined),
+      ),
+    ],
+  ),
+  // Values that come from app state, such as the user's language:
+  builder: (context, child) => AmharicDatePickerTheme(
+    data: AmharicDatePickerThemeData(
+      calendarType: isAmharic ? CalendarType.ethiopian : CalendarType.gregorian,
+      locale: isAmharic ? EthLocale.am : EthLocale.en,
+    ),
+    child: child!,
+  ),
+)
+```
+
+`AmharicDatePickerThemeData` covers `calendarType`, `outputFormat`, `locale`, `valueType`,
+`weekdayNames`, `weekStartsOn`, `hourCycle`, `useGeez`, `dualCalendar`, `allowManualInput`,
+`theme`, `matchAppTheme`, `primaryColor`, `customColors`, `size`, `expand`, `width`, `height`,
+`inputDecoration`, `inputStyle`, `iconColor`, `prefixIcon`, `showActions`, `showTodayButton`,
+`clearable`, `showCalendarIcon`, `popupDecoration`, the three button styles and
+`closeOnScrollAway`. `inputStyle` and the button styles are merged (the picker's own on top);
+the other options replace. Nested `AmharicDatePickerTheme`s merge the same way, the nearest on
+top. `AmharicDatePickerFormField` reads the same theme.
 
 ### In a form
 
@@ -187,7 +302,7 @@ It takes the same options as `AmharicDatePicker` plus `initialValue`, `validator
 | `primaryColor="#0b7077"`, `customColors` strings | `Color`s |
 | `name`, `id` | `AmharicDatePickerFormField`, `semanticLabel` |
 | `onFocus(e)` / `onBlur(e)` | `onFocus()` / `onBlur()`, or your own `focusNode` |
-| `className`, `inputClassName`, `popupClassName` | not needed: wrap the widget, or use `customColors` |
+| `className`, `inputClassName`, `popupClassName` | `inputDecoration`, `inputStyle`, `iconColor`, `expand`; `customColors` for the popup |
 
 ## Utilities
 

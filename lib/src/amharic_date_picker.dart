@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'picker_logic.dart';
 import 'picker_style.dart';
+import 'picker_theme_data.dart';
 import 'picker_types.dart';
 
 class _Unset {
@@ -43,38 +44,52 @@ class AmharicDatePicker extends StatefulWidget {
     this.endDate = unset,
     this.onChange,
     this.showTime = false,
-    this.showActions = true,
-    this.calendarType = CalendarType.ethiopian,
+    this.showActions,
+    this.calendarType,
     this.outputFormat,
-    this.theme = PickerTheme.light,
+    this.theme,
     this.primaryColor,
     this.customColors,
     this.selectsRange = false,
-    this.size = PickerSize.medium,
+    this.size,
     this.placeholder,
-    this.allowManualInput = false,
-    this.clearable = false,
-    this.showTodayButton = true,
-    this.showCalendarIcon = true,
+    this.allowManualInput,
+    this.clearable,
+    this.showTodayButton,
+    this.showCalendarIcon,
     this.minDate,
     this.maxDate,
-    this.useGeez = false,
+    this.useGeez,
     this.disabled = false,
     this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
     this.onFocus,
     this.onBlur,
-    this.dualCalendar = false,
+    this.dualCalendar,
     this.locale,
-    this.weekdayNames = WeekdayNames.english,
+    this.weekdayNames,
     this.labels,
-    this.valueType = PickerValueType.object,
-    this.weekStartsOn = 0,
-    this.hourCycle = HourCycle.h12,
+    this.valueType,
+    this.weekStartsOn,
+    this.hourCycle,
     this.errorText,
     this.semanticLabel,
-  }) : assert(weekStartsOn >= 0 && weekStartsOn <= 6,
+    this.expand,
+    this.inputDecoration,
+    this.inputStyle,
+    this.iconColor,
+    this.matchAppTheme,
+    this.width,
+    this.height,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.popupDecoration,
+    this.saveButtonStyle,
+    this.cancelButtonStyle,
+    this.todayButtonStyle,
+    this.closeOnScrollAway,
+  }) : assert(weekStartsOn == null || (weekStartsOn >= 0 && weekStartsOn <= 6),
             'weekStartsOn must be 0 (Sunday) … 6 (Saturday)');
 
   /// Default of [value], [startDate] and [endDate]: "not given".
@@ -101,18 +116,18 @@ class AmharicDatePicker extends StatefulWidget {
 
   /// Shows the Cancel / Save bar (default `true`). Without it, and without
   /// [showTime], tapping a day commits at once.
-  final bool showActions;
+  final bool? showActions;
 
   /// The calendar shown. When it changes, the held selection is converted so
   /// the same day stays selected.
-  final CalendarType calendarType;
+  final CalendarType? calendarType;
 
   /// The calendar [onChange] emits and [value] is read in, whatever
   /// [calendarType] shows. Without it, values are in the calendar shown.
   final CalendarType? outputFormat;
 
   /// Light or dark colors.
-  final PickerTheme theme;
+  final PickerTheme? theme;
 
   /// Color of selections and accents.
   final Color? primaryColor;
@@ -124,7 +139,7 @@ class AmharicDatePicker extends StatefulWidget {
   final bool selectsRange;
 
   /// Size of the input and popup.
-  final PickerSize size;
+  final PickerSize? size;
 
   /// Placeholder of the empty input.
   final String? placeholder;
@@ -133,16 +148,16 @@ class AmharicDatePicker extends StatefulWidget {
   /// Off by default: the field then only opens the calendar and never shows
   /// a keyboard. On a phone, with this on, the first tap opens the calendar
   /// and a second tap on the field brings up the keyboard.
-  final bool allowManualInput;
+  final bool? allowManualInput;
 
   /// Shows a clear (×) button while a date is selected.
-  final bool clearable;
+  final bool? clearable;
 
   /// Shows the ዛሬ / Today button.
-  final bool showTodayButton;
+  final bool? showTodayButton;
 
   /// Shows the calendar button in the input.
-  final bool showCalendarIcon;
+  final bool? showCalendarIcon;
 
   /// Earliest selectable date. Same types as [value].
   final Object? minDate;
@@ -151,7 +166,7 @@ class AmharicDatePicker extends StatefulWidget {
   final Object? maxDate;
 
   /// Ethiopian day numbers in Ge'ez numerals (፩, ፪, ፫ …).
-  final bool useGeez;
+  final bool? useGeez;
 
   /// Disables all interaction.
   final bool disabled;
@@ -172,7 +187,7 @@ class AmharicDatePicker extends StatefulWidget {
   final VoidCallback? onBlur;
 
   /// Also shows each day's date in the other calendar, plus a preview line.
-  final bool dualCalendar;
+  final bool? dualCalendar;
 
   /// Language of names, buttons and tooltips. Default: Amharic for the
   /// Ethiopian calendar, English for Gregorian. Gregorian month names always
@@ -180,19 +195,19 @@ class AmharicDatePicker extends StatefulWidget {
   final EthLocale? locale;
 
   /// With an English locale: Sun, Mon … or Ehu, Seg ….
-  final WeekdayNames weekdayNames;
+  final WeekdayNames? weekdayNames;
 
   /// Overrides for any single text.
   final PickerLabels? labels;
 
   /// What [onChange] emits. The date props accept the same type.
-  final PickerValueType valueType;
+  final PickerValueType? valueType;
 
   /// First column of the grid: 0 = Sunday … 6 = Saturday.
-  final int weekStartsOn;
+  final int? weekStartsOn;
 
   /// Gregorian time selector: 12-hour with AM/PM, or 24-hour.
-  final HourCycle hourCycle;
+  final HourCycle? hourCycle;
 
   /// Error text shown under the input (used by [AmharicDatePickerFormField]).
   final String? errorText;
@@ -200,11 +215,149 @@ class AmharicDatePicker extends StatefulWidget {
   /// Semantic label of the text field (the equivalent of an HTML `name`/label).
   final String? semanticLabel;
 
+  /// Lets the field fill the available width, like a [TextField], instead of
+  /// stopping at the [size]'s width. The popup keeps the [size]'s width.
+  final bool? expand;
+
+  /// Draws the field as a Material [TextField] with this decoration, merged
+  /// with the app's [InputDecorationTheme], so it matches the app's other
+  /// fields. Its borders, fill, padding, hint, label and prefix are used
+  /// instead of the picker's own border, radius, padding and focus glow.
+  ///
+  /// The clear and calendar buttons become the suffix, unless the decoration
+  /// has its own `suffixIcon` (then hide them with [clearable] and
+  /// [showCalendarIcon], or keep them by leaving `suffixIcon` out). Its
+  /// `hintText` and `errorText` default to [placeholder] and [errorText].
+  final InputDecoration? inputDecoration;
+
+  /// Style of the field's text, merged over the picker's own (or the app's,
+  /// with [inputDecoration]).
+  final TextStyle? inputStyle;
+
+  /// Color of the clear and calendar buttons in the field.
+  final Color? iconColor;
+
+  /// Takes the popup's colors from the app's [Theme]: `colorScheme.primary`
+  /// and `onPrimary` for the selection and Save, `colorScheme.surface` for
+  /// the background, `onSurface` for text, `outlineVariant` and the divider
+  /// color for borders. The Save, Cancel and Today buttons become the app's
+  /// own [FilledButton], [OutlinedButton] and [TextButton], styled by its
+  /// button themes. [theme] still sets the shapes; [primaryColor] and
+  /// [customColors] still apply on top. Off by default.
+  final bool? matchAppTheme;
+
+  /// Fixed width of the field. Without it the field takes the [size]'s
+  /// width, or all the width with [expand], and always honours a tight
+  /// width from its parent (a `SizedBox`, a `Row`'s `Expanded`).
+  final double? width;
+
+  /// Fixed height of the field; the text stays vertically centered. Without
+  /// it the height comes from the [size] (or the decoration's padding and
+  /// `constraints` with [inputDecoration]).
+  final double? height;
+
+  /// A widget before the text, such as an icon. With [inputDecoration] it is
+  /// the decoration's `prefixIcon` unless that is already set.
+  final Widget? prefixIcon;
+
+  /// A widget after the text, before the clear and calendar buttons (hide
+  /// those with [clearable] and [showCalendarIcon]). With [inputDecoration],
+  /// the decoration's own `suffixIcon` is placed the same way.
+  final Widget? suffixIcon;
+
+  /// Replaces the popup's background, border, radius and shadow. Fields left
+  /// `null` keep the theme's.
+  final BoxDecoration? popupDecoration;
+
+  /// Style of the Save button. When given, Save is a [FilledButton] with
+  /// this style over the app's `FilledButtonTheme`.
+  final ButtonStyle? saveButtonStyle;
+
+  /// Style of the Cancel button. When given, Cancel is an [OutlinedButton]
+  /// with this style over the app's `OutlinedButtonTheme`.
+  final ButtonStyle? cancelButtonStyle;
+
+  /// Style of the Today button. When given, Today is a [TextButton] with
+  /// this style over the app's `TextButtonTheme`.
+  final ButtonStyle? todayButtonStyle;
+
+  /// Closes the popup, keeping what was picked (as a tap outside does), when
+  /// the page scrolls the field mostly out of view. While the field stays in
+  /// view the popup follows it and flips above or below it to stay on
+  /// screen. On by default.
+  final bool? closeOnScrollAway;
+
   @override
   State<AmharicDatePicker> createState() => _AmharicDatePickerState();
 }
 
-class _AmharicDatePickerState extends State<AmharicDatePicker> {
+/// The picker's options with the app's theme defaults and the built-in
+/// defaults filled in.
+class _Options {
+  _Options(AmharicDatePicker w, AmharicDatePickerThemeData t)
+      : calendarType =
+            w.calendarType ?? t.calendarType ?? CalendarType.ethiopian,
+        outputFormat = w.outputFormat ?? t.outputFormat,
+        locale = w.locale ?? t.locale,
+        valueType = w.valueType ?? t.valueType ?? PickerValueType.object,
+        weekdayNames = w.weekdayNames ?? t.weekdayNames ?? WeekdayNames.english,
+        weekStartsOn = w.weekStartsOn ?? t.weekStartsOn ?? 0,
+        hourCycle = w.hourCycle ?? t.hourCycle ?? HourCycle.h12,
+        useGeez = w.useGeez ?? t.useGeez ?? false,
+        dualCalendar = w.dualCalendar ?? t.dualCalendar ?? false,
+        allowManualInput = w.allowManualInput ?? t.allowManualInput ?? false,
+        theme = w.theme ?? t.theme ?? PickerTheme.light,
+        matchAppTheme = w.matchAppTheme ?? t.matchAppTheme ?? false,
+        primaryColor = w.primaryColor ?? t.primaryColor,
+        customColors = w.customColors ?? t.customColors,
+        size = w.size ?? t.size ?? PickerSize.medium,
+        expand = w.expand ?? t.expand ?? false,
+        width = w.width ?? t.width,
+        height = w.height ?? t.height,
+        inputDecoration = w.inputDecoration ?? t.inputDecoration,
+        inputStyle = t.inputStyle?.merge(w.inputStyle) ?? w.inputStyle,
+        iconColor = w.iconColor ?? t.iconColor,
+        prefixIcon = w.prefixIcon ?? t.prefixIcon,
+        showActions = w.showActions ?? t.showActions ?? true,
+        showTodayButton = w.showTodayButton ?? t.showTodayButton ?? true,
+        clearable = w.clearable ?? t.clearable ?? false,
+        showCalendarIcon = w.showCalendarIcon ?? t.showCalendarIcon ?? true,
+        popupDecoration = w.popupDecoration ?? t.popupDecoration,
+        saveButtonStyle =
+            t.saveButtonStyle?.merge(w.saveButtonStyle) ?? w.saveButtonStyle,
+        cancelButtonStyle = t.cancelButtonStyle?.merge(w.cancelButtonStyle) ??
+            w.cancelButtonStyle,
+        todayButtonStyle =
+            t.todayButtonStyle?.merge(w.todayButtonStyle) ?? w.todayButtonStyle,
+        closeOnScrollAway = w.closeOnScrollAway ?? t.closeOnScrollAway ?? true;
+
+  final CalendarType calendarType;
+  final CalendarType? outputFormat;
+  final EthLocale? locale;
+  final PickerValueType valueType;
+  final WeekdayNames weekdayNames;
+  final int weekStartsOn;
+  final HourCycle hourCycle;
+  final bool useGeez, dualCalendar, allowManualInput;
+  final PickerTheme theme;
+  final bool matchAppTheme;
+  final Color? primaryColor;
+  final CustomColors? customColors;
+  final PickerSize size;
+  final bool expand;
+  final double? width, height;
+  final InputDecoration? inputDecoration;
+  final TextStyle? inputStyle;
+  final Color? iconColor;
+  final Widget? prefixIcon;
+  final bool showActions, showTodayButton, clearable, showCalendarIcon;
+  final BoxDecoration? popupDecoration;
+  final ButtonStyle? saveButtonStyle, cancelButtonStyle, todayButtonStyle;
+  final bool closeOnScrollAway;
+}
+
+class _AmharicDatePickerState extends State<AmharicDatePicker>
+    with WidgetsBindingObserver {
   final _overlay = OverlayPortalController();
   final _link = LayerLink();
   final _fieldKey = GlobalKey();
@@ -258,17 +411,17 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
   /// Shapes of the current theme; set at the start of every build.
   PickerLook _look = const PickerLook();
 
-  bool get _isGreg => widget.calendarType == CalendarType.gregorian;
+  bool get _isGreg => _o.calendarType == CalendarType.gregorian;
 
   PickerLogic _makeLogic() => PickerLogic(
         isGreg: _isGreg,
         showTime: widget.showTime,
-        outputFormat: widget.outputFormat,
-        valueType: widget.valueType,
-        locale: widget.locale,
-        weekdayNames: widget.weekdayNames,
+        outputFormat: _o.outputFormat,
+        valueType: _o.valueType,
+        locale: _o.locale,
+        weekdayNames: _o.weekdayNames,
         labels: widget.labels,
-        hourCycle: widget.hourCycle,
+        hourCycle: _o.hourCycle,
       );
 
   EthDateValue? _norm(Object? v) =>
@@ -290,36 +443,162 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
 
   static int _decade(int year) => (year - year % 12);
 
+  /// The options in effect: the widget's, else the app's
+  /// [AmharicDatePickerTheme], else the built-in defaults.
+  late _Options _o;
+  bool _initialized = false;
+
   @override
   void initState() {
     super.initState();
-    _logic = _makeLogic();
-    final initial = _initialDate;
-    _currentDate = widget.value is _Unset ? initial : _norm(widget.value);
-    _tempDate = _currentDate ?? initial;
-    _currentStart = _norm(widget.startDate);
-    _currentEnd = _norm(widget.endDate);
-    _tempStart = _currentStart;
-    _tempEnd = _currentEnd;
-    _viewDate = _currentStart ?? _currentDate ?? initial;
-    _yearRangeStart = _decade((_currentDate ?? initial).year);
-    _controller.text = _formattedDisplay();
     _focusNode.addListener(_onFocusChange);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  // ── Following the field while the page scrolls ─────────────────────
+
+  final _scrollPositions = <ScrollPosition>[];
+  bool _replaceScheduled = false;
+
+  /// Listens to every scrollable around the picker.
+  void _watchScrolling() {
+    for (final p in _scrollPositions) {
+      p.removeListener(_onScrolled);
+    }
+    _scrollPositions.clear();
+    var s = Scrollable.maybeOf(context);
+    while (s != null) {
+      _scrollPositions.add(s.position..addListener(_onScrolled));
+      s = Scrollable.maybeOf(s.context);
+    }
+  }
+
+  void _onScrolled() {
+    if (!_isOpen || _replaceScheduled) return;
+    _replaceScheduled = true;
+    // The field's new position is known after the next layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _replaceScheduled = false;
+      _replacePopup();
+    });
+  }
+
+  /// The keyboard and window insets changed.
+  @override
+  void didChangeMetrics() => _onScrolled();
+
+  /// The part of the screen the popup may use: inside the safe area and
+  /// above the on-screen keyboard.
+  Rect _usableScreen() {
+    final view = MediaQueryData.fromView(View.of(context));
+    const margin = 8.0;
+    final bottomInset = view.viewInsets.bottom > view.padding.bottom
+        ? view.viewInsets.bottom
+        : view.padding.bottom;
+    return Rect.fromLTRB(0, view.padding.top + margin, view.size.width,
+        view.size.height - bottomInset - margin);
+  }
+
+  /// Re-places the open popup after the page scrolled: flips it above or
+  /// below the field, whichever has room, and keeps it on screen. Closes it
+  /// (keeping what was picked) once the field is mostly out of view.
+  void _replacePopup() {
+    if (!mounted || !_isOpen) return;
+    final box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) return;
+    final field = box.localToGlobal(Offset.zero) & box.size;
+    final screen = _usableScreen();
+
+    if (_o.closeOnScrollAway) {
+      var visible = screen;
+      for (final p in _scrollPositions) {
+        final vb = p.context.notificationContext?.findRenderObject();
+        if (vb is RenderBox && vb.hasSize && vb.attached) {
+          visible = visible.intersect(vb.localToGlobal(Offset.zero) & vb.size);
+        }
+      }
+      final shown = field.intersect(visible);
+      final shownHeight =
+          shown.height > 0 && shown.width > 0 ? shown.height : 0.0;
+      if (shownHeight < field.height / 2) {
+        _handleSave();
+        return;
+      }
+    }
+
+    _placePopup(flip: true);
+  }
+
+  /// Puts the popup below or above the field and shifts it to stay inside
+  /// [_usableScreen]. With [flip], picks the side with room; otherwise keeps
+  /// the side chosen when it opened. Computed from the field's position and
+  /// the popup's size, so running it again changes nothing.
+  void _placePopup({required bool flip}) {
+    final box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+    final popupBox = _popupKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) {
+      if (!_popupPlaced) setState(() => _popupPlaced = true);
+      return;
+    }
+    final field = box.localToGlobal(Offset.zero) & box.size;
+    final screen = _usableScreen();
+    final popupHeight =
+        popupBox != null && popupBox.hasSize ? popupBox.size.height : 380.0;
+    const gap = 8.0;
+    final below = screen.bottom - field.bottom - gap;
+    final above = field.top - screen.top - gap;
+    final goAbove = flip ? below < popupHeight && above > below : _popupAbove;
+    final top = goAbove ? field.top - gap - popupHeight : field.bottom + gap;
+    var dy = 0.0;
+    if (top + popupHeight > screen.bottom) {
+      dy = screen.bottom - top - popupHeight;
+    }
+    if (top + dy < screen.top) dy = screen.top - top;
+    if (goAbove != _popupAbove ||
+        (dy - _popupShiftY).abs() > 0.5 ||
+        !_popupPlaced) {
+      setState(() {
+        _popupAbove = goAbove;
+        _popupShiftY = dy;
+        _popupPlaced = true;
+      });
+    }
   }
 
   @override
-  void didUpdateWidget(AmharicDatePicker old) {
-    super.didUpdateWidget(old);
-    if (old.focusNode != widget.focusNode) {
-      (old.focusNode ?? _ownFocusNode)?.removeListener(_onFocusChange);
-      _focusNode.addListener(_onFocusChange);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final now = _Options(widget, AmharicDatePickerTheme.of(context));
+    if (!_initialized) {
+      _initialized = true;
+      _o = now;
+      _logic = _makeLogic();
+      final initial = _initialDate;
+      _currentDate = widget.value is _Unset ? initial : _norm(widget.value);
+      _tempDate = _currentDate ?? initial;
+      _currentStart = _norm(widget.startDate);
+      _currentEnd = _norm(widget.endDate);
+      _tempStart = _currentStart;
+      _tempEnd = _currentEnd;
+      _viewDate = _currentStart ?? _currentDate ?? initial;
+      _yearRangeStart = _decade((_currentDate ?? initial).year);
+      _controller.text = _formattedDisplay();
+    } else {
+      _applyOptions(now);
+      _syncInput();
     }
-    _logic = _makeLogic();
+    _watchScrolling();
+  }
 
-    // calendarType changed: convert the held selection so the same real-world
-    // day stays selected. Re-reading `value` instead would be wrong for a plain
+  /// Switches to new options; when the calendar changed, converts the held
+  /// selection so the same real-world day stays selected.
+  void _applyOptions(_Options now) {
+    final old = _o;
+    _o = now;
+    _logic = _makeLogic();
+    // Re-reading `value` instead would be wrong for a plain
     // {year, month, day}, which carries no hint of its calendar.
-    if (old.calendarType != widget.calendarType) {
+    if (old.calendarType != now.calendarType) {
       EthDateValue? convert(EthDateValue? d) =>
           d == null ? null : _logic.convertFromOther(d);
       _currentDate = convert(_currentDate);
@@ -333,6 +612,16 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
       _peekDate = null;
       _viewState = _ViewState.date;
     }
+  }
+
+  @override
+  void didUpdateWidget(AmharicDatePicker old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode != widget.focusNode) {
+      (old.focusNode ?? _ownFocusNode)?.removeListener(_onFocusChange);
+      _focusNode.addListener(_onFocusChange);
+    }
+    _applyOptions(_Options(widget, AmharicDatePickerTheme.of(context)));
 
     if (widget.value is! _Unset && widget.value != old.value) {
       final norm = _norm(widget.value);
@@ -359,6 +648,10 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    for (final p in _scrollPositions) {
+      p.removeListener(_onScrolled);
+    }
     _focusNode.removeListener(_onFocusChange);
     _ownFocusNode?.dispose();
     _controller.dispose();
@@ -421,9 +714,10 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
         final top = origin.dy;
         final bottom = top + box.size.height;
         final screen = MediaQuery.sizeOf(context);
-        final spaceBelow = screen.height - bottom;
-        _popupAbove = spaceBelow < 380 && top > spaceBelow;
-        final popupWidth = PickerMetrics.of(widget.size).width;
+        final usable = _usableScreen();
+        final spaceBelow = usable.bottom - bottom;
+        _popupAbove = spaceBelow < 380 && top - usable.top > spaceBelow;
+        final popupWidth = PickerMetrics.of(_o.size).width;
         const margin = 8.0;
         final overflow = origin.dx + popupWidth - (screen.width - margin);
         _popupShift = overflow > 0
@@ -519,7 +813,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
     if (widget.disabled) return;
     final today = _today;
     if (_isDateDisabled(today)) return;
-    final commit = !widget.showActions && !widget.showTime;
+    final commit = !_o.showActions && !widget.showTime;
     _update(() {
       _viewDate = today;
       _yearRangeStart = _decade(today.year);
@@ -593,7 +887,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
     final newDate =
         base.copyWith(year: _viewDate.year, month: _viewDate.month, day: day);
     if (_isDateDisabled(newDate)) return;
-    final commit = !widget.showActions && !widget.showTime;
+    final commit = !_o.showActions && !widget.showTime;
 
     if (widget.selectsRange) {
       final start = _tempStart;
@@ -658,7 +952,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
   // ── Typed input ────────────────────────────────────────────────────
 
   bool get _canType =>
-      widget.allowManualInput && !widget.readOnly && !widget.disabled;
+      _o.allowManualInput && !widget.readOnly && !widget.disabled;
 
   /// Whether the text field takes typing right now. On a touch device it is
   /// read-only until a second tap, so the tap that opens the calendar does
@@ -670,7 +964,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
     final trimmed = raw.trim();
 
     if (trimmed.isEmpty) {
-      if (widget.clearable) {
+      if (_o.clearable) {
         _handleClear();
       } else {
         _setInput(_formattedDisplay());
@@ -806,25 +1100,44 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = PickerPalette.resolve(
-        theme: widget.theme,
-        primaryColor: widget.primaryColor,
-        custom: widget.customColors);
-    final metrics = PickerMetrics.of(widget.size);
+    final palette = _o.matchAppTheme
+        ? PickerPalette.fromApp(Theme.of(context),
+            theme: _o.theme,
+            primaryColor: _o.primaryColor,
+            custom: _o.customColors)
+        : PickerPalette.resolve(
+            theme: _o.theme,
+            primaryColor: _o.primaryColor,
+            custom: _o.customColors);
+    final metrics = PickerMetrics.of(_o.size);
     final text = _logic.text;
-    _look = PickerLook.of(widget.theme);
+    _look = PickerLook.of(_o.theme);
 
-    final field = _themedText(_buildField(palette, metrics, text));
+    final decorated = _o.inputDecoration != null;
+    final field = decorated
+        ? _buildDecoratedField(palette, text)
+        : _themedText(_buildField(palette, metrics, text));
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: metrics.width),
-      child: Opacity(
-        opacity: widget.disabled ? 0.6 : 1,
-        child: OverlayPortal(
-          controller: _overlay,
-          overlayChildBuilder: (context) =>
-              _themedText(_buildOverlay(palette, metrics, text)),
-          child: CompositedTransformTarget(link: _link, child: field),
+    // A tight width from the parent (SizedBox, Expanded) always wins over
+    // the size's width: ConstrainedBox only narrows loose constraints.
+    return SizedBox(
+      width: _o.width,
+      // With a decoration the height goes into its constraints instead.
+      height: decorated ? null : _o.height,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+            maxWidth: _o.expand || _o.width != null
+                ? double.infinity
+                : metrics.width),
+        child: Opacity(
+          // A decorated field shows its own disabled look.
+          opacity: widget.disabled && !decorated ? 0.6 : 1,
+          child: OverlayPortal(
+            controller: _overlay,
+            overlayChildBuilder: (context) =>
+                _themedText(_buildOverlay(palette, metrics, text)),
+            child: CompositedTransformTarget(link: _link, child: field),
+          ),
         ),
       ),
     );
@@ -840,6 +1153,106 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
           child: child,
         );
 
+  /// The text field itself, with the picker's focus, typing and tap
+  /// handling. Shared by the built-in field and the [inputDecoration] one.
+  Widget _textField({
+    required TextStyle? style,
+    required InputDecoration decoration,
+    Color? cursorColor,
+  }) =>
+      Focus(
+        onKeyEvent: _onKey,
+        skipTraversal: true,
+        canRequestFocus: false,
+        child: Semantics(
+          label: widget.semanticLabel,
+          textField: true,
+          child: TextField(
+            key: const ValueKey('eth-dp-input'),
+            controller: _controller,
+            focusNode: _focusNode,
+            autofocus: widget.autofocus,
+            enabled: !widget.disabled,
+            readOnly: !_editable,
+            enableInteractiveSelection: _editable,
+            style: style,
+            cursorColor: cursorColor,
+            decoration: decoration,
+            onChanged: (_) {
+              if (_canType) _typing = true;
+            },
+            onSubmitted: _onSubmitted,
+            onTapAlwaysCalled: true,
+            onTap: () {
+              if (!_isOpen) {
+                _togglePopup();
+              } else if (_isTouchPlatform && _canType && !_keyboardAllowed) {
+                setState(() => _keyboardAllowed = true);
+              }
+            },
+          ),
+        ),
+      );
+
+  /// The suffix widgets, then the clear and calendar buttons, as shown.
+  List<Widget> _fieldButtons(PickerPalette p, ResolvedText text, Color color,
+          {List<Widget?> suffixes = const []}) =>
+      [
+        for (final w in suffixes)
+          if (w != null)
+            IconTheme.merge(
+                data: IconThemeData(color: color, size: 18), child: w),
+        if (_o.clearable && _hasValue && !widget.disabled)
+          _IconBtn(
+            key: const ValueKey('eth-dp-clear'),
+            icon: Icons.close_rounded,
+            size: 15,
+            tooltip: text.clear,
+            color: color,
+            hoverColor: const Color(0xFFEF4444),
+            onTap: _handleClear,
+          ),
+        if (_o.showCalendarIcon)
+          _IconBtn(
+            key: const ValueKey('eth-dp-calendar'),
+            icon: Icons.calendar_today_outlined,
+            size: 16,
+            tooltip: text.openCalendar,
+            color: color,
+            hoverColor: p.primary,
+            onTap: widget.disabled ? null : _togglePopup,
+          ),
+      ];
+
+  /// The field drawn as a Material [TextField] with [inputDecoration].
+  Widget _buildDecoratedField(PickerPalette p, ResolvedText text) {
+    final given = _o.inputDecoration!;
+    final buttons = _fieldButtons(
+      p,
+      text,
+      _o.iconColor ?? Theme.of(context).colorScheme.onSurfaceVariant,
+      suffixes: [given.suffixIcon, widget.suffixIcon],
+    );
+    final height = _o.height;
+    final decoration = given.copyWith(
+      hintText: given.hintText ?? widget.placeholder ?? text.placeholder,
+      errorText: given.errorText ?? widget.errorText,
+      prefixIcon: given.prefixIcon ?? _o.prefixIcon,
+      suffixIcon: buttons.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+            ),
+      constraints: given.constraints ??
+          (height == null ? null : BoxConstraints.tightFor(height: height)),
+    );
+    return KeyedSubtree(
+      key: _fieldKey,
+      child: _textField(style: _o.inputStyle, decoration: decoration),
+    );
+  }
+
   Widget _buildField(PickerPalette p, PickerMetrics m, ResolvedText text) {
     final borderColor = widget.errorText != null
         ? const Color(0xFFEF4444)
@@ -850,7 +1263,9 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
       fontSize: m.inputFont,
       color: widget.disabled ? p.inputDisabledText : p.text,
       height: 1.5,
-    );
+    ).merge(_o.inputStyle);
+    final iconColor = _o.iconColor ?? const Color(0xFF64748B);
+    final prefix = _o.prefixIcon;
     final field = Container(
       key: _fieldKey,
       decoration: BoxDecoration(
@@ -863,74 +1278,35 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
           EdgeInsets.only(left: _look.inputRadius > 100 ? 18 : 13, right: 6),
       child: Row(
         children: [
+          if (prefix != null)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.disabled || _isOpen ? null : _togglePopup,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: IconTheme.merge(
+                    data: IconThemeData(color: iconColor, size: 18),
+                    child: prefix),
+              ),
+            ),
           Expanded(
-            child: Focus(
-              onKeyEvent: _onKey,
-              skipTraversal: true,
-              canRequestFocus: false,
-              child: Semantics(
-                label: widget.semanticLabel,
-                textField: true,
-                child: TextField(
-                  key: const ValueKey('eth-dp-input'),
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  autofocus: widget.autofocus,
-                  enabled: !widget.disabled,
-                  readOnly: !_editable,
-                  enableInteractiveSelection: _editable,
-                  style: textStyle,
-                  cursorColor: p.primary,
-                  decoration: InputDecoration.collapsed(
-                    hintText: widget.placeholder ?? text.placeholder,
-                    hintStyle: TextStyle(
-                        fontFamily: _look.fontFamily,
-                        fontFamilyFallback: _look.fontFamilyFallback,
-                        fontSize: m.inputFont - 0.5,
-                        color: p.placeholder),
-                  ).copyWith(
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(vertical: m.inputVPadding),
-                  ),
-                  onChanged: (_) {
-                    if (_canType) _typing = true;
-                  },
-                  onSubmitted: _onSubmitted,
-                  onTapAlwaysCalled: true,
-                  onTap: () {
-                    if (!_isOpen) {
-                      _togglePopup();
-                    } else if (_isTouchPlatform &&
-                        _canType &&
-                        !_keyboardAllowed) {
-                      setState(() => _keyboardAllowed = true);
-                    }
-                  },
-                ),
+            child: _textField(
+              style: textStyle,
+              cursorColor: p.primary,
+              decoration: InputDecoration.collapsed(
+                hintText: widget.placeholder ?? text.placeholder,
+                hintStyle: TextStyle(
+                    fontFamily: _look.fontFamily,
+                    fontFamilyFallback: _look.fontFamilyFallback,
+                    fontSize: m.inputFont - 0.5,
+                    color: p.placeholder),
+              ).copyWith(
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: m.inputVPadding),
               ),
             ),
           ),
-          if (widget.clearable && _hasValue && !widget.disabled)
-            _IconBtn(
-              key: const ValueKey('eth-dp-clear'),
-              icon: Icons.close_rounded,
-              size: 15,
-              tooltip: text.clear,
-              color: const Color(0xFF64748B),
-              hoverColor: const Color(0xFFEF4444),
-              onTap: _handleClear,
-            ),
-          if (widget.showCalendarIcon)
-            _IconBtn(
-              key: const ValueKey('eth-dp-calendar'),
-              icon: Icons.calendar_today_outlined,
-              size: 16,
-              tooltip: text.openCalendar,
-              color: const Color(0xFF64748B),
-              hoverColor: p.primary,
-              onTap: widget.disabled ? null : _togglePopup,
-            ),
+          ..._fieldButtons(p, text, iconColor, suffixes: [widget.suffixIcon]),
         ],
       ),
     );
@@ -940,7 +1316,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        field,
+        Flexible(child: field),
         Padding(
           padding: const EdgeInsets.only(top: 4, left: 4),
           child: Text(widget.errorText!,
@@ -955,31 +1331,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
   /// its height changes with the view (days, months, years) and the time row.
   void _fitPopupVertically() {
     if (!mounted || !_isOpen) return;
-    final box = _popupKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize || !box.attached) {
-      if (!_popupPlaced) setState(() => _popupPlaced = true);
-      return;
-    }
-    // The screen's own size and insets: a Scaffold removes the top padding
-    // from its body's MediaQuery, which would let the popup slide under the
-    // status bar.
-    final view = MediaQueryData.fromView(View.of(context));
-    final screen = view.size;
-    final safe = view.padding;
-    const margin = 8.0;
-    final top = box.localToGlobal(Offset.zero).dy;
-    final bottom = top + box.size.height;
-    final maxBottom = screen.height - safe.bottom - margin;
-    final minTop = safe.top + margin;
-    var dy = 0.0;
-    if (bottom > maxBottom) dy = maxBottom - bottom;
-    if (top + dy < minTop) dy = minTop - top;
-    if (dy.abs() > 0.5 || !_popupPlaced) {
-      setState(() {
-        _popupShiftY += dy;
-        _popupPlaced = true;
-      });
-    }
+    _placePopup(flip: false);
   }
 
   Widget _buildOverlay(PickerPalette p, PickerMetrics m, ResolvedText text) {
@@ -1016,6 +1368,20 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
     );
   }
 
+  /// The theme's popup box, with [AmharicDatePicker.popupDecoration] over it.
+  BoxDecoration _popupDecoration(PickerPalette p) {
+    final d = _o.popupDecoration;
+    return BoxDecoration(
+      color: d?.color ?? p.popupBg,
+      gradient: d?.gradient ?? (d?.color != null ? null : p.popupGradient),
+      image: d?.image,
+      borderRadius: d?.borderRadius ?? BorderRadius.circular(_look.popupRadius),
+      border: d?.border ??
+          Border.all(color: p.popupBorder, width: _look.popupBorderWidth),
+      boxShadow: d?.boxShadow ?? p.popupShadow,
+    );
+  }
+
   Widget _buildPopup(PickerPalette p, PickerMetrics m, ResolvedText text) {
     final isDate = _viewState == _ViewState.date;
     return Material(
@@ -1025,14 +1391,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
         key: const ValueKey('eth-dp-popup'),
         width: m.width,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: p.popupBg,
-          gradient: p.popupGradient,
-          borderRadius: BorderRadius.circular(_look.popupRadius),
-          border:
-              Border.all(color: p.popupBorder, width: _look.popupBorderWidth),
-          boxShadow: p.popupShadow,
-        ),
+        decoration: _popupDecoration(p),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: p.text, fontSize: m.dayFont),
           child: Column(
@@ -1050,7 +1409,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
                 },
               ),
               if (widget.showTime && isDate) _buildTimeSection(p, m, text),
-              if (widget.showTodayButton || widget.showActions)
+              if (_o.showTodayButton || _o.showActions)
                 _buildActions(p, m, text),
               if (_look.stripe) const TibebStripe(),
             ],
@@ -1147,8 +1506,8 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
   Widget _buildDateView(PickerPalette p, PickerMetrics m, ResolvedText text) {
     final headers = _logic.weekdayHeaders;
     final ordered = [
-      ...headers.sublist(widget.weekStartsOn),
-      ...headers.sublist(0, widget.weekStartsOn),
+      ...headers.sublist(_o.weekStartsOn),
+      ...headers.sublist(0, _o.weekStartsOn),
     ];
     final previewDate = _peekDate ??
         (widget.selectsRange ? (_tempEnd ?? _tempStart) : _tempDate);
@@ -1157,7 +1516,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.dualCalendar)
+        if (_o.dualCalendar)
           Padding(
             padding: const EdgeInsets.only(left: 8, bottom: 8),
             child: Text(_logic.otherMonthSpan(_viewDate.year, _viewDate.month),
@@ -1187,7 +1546,7 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
           },
           child: _buildDaysGrid(p, m, text),
         ),
-        if (widget.dualCalendar)
+        if (_o.dualCalendar)
           Container(
             key: const ValueKey('eth-dp-dual-preview'),
             constraints: const BoxConstraints(minHeight: 30),
@@ -1230,9 +1589,9 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
       prevYear -= 1;
     }
     final prevMonthDays = _logic.daysInMonth(prevYear, prevMonth);
-    final leading = (firstDay - widget.weekStartsOn + 7) % 7;
+    final leading = (firstDay - _o.weekStartsOn + 7) % 7;
     final today = _today;
-    final cellHeight = widget.dualCalendar ? m.dualDayHeight : m.daySize;
+    final cellHeight = _o.dualCalendar ? m.dualDayHeight : m.daySize;
 
     final cells = <Widget>[];
     for (var i = leading - 1; i >= 0; i--) {
@@ -1298,14 +1657,14 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
     final isToday = today.year == y && today.month == mo && today.day == day;
     final isDisabled = _isDateDisabled(current);
 
-    final display = !_isGreg && widget.useGeez ? toGeez(day) : '$day';
+    final display = !_isGreg && _o.useGeez ? toGeez(day) : '$day';
     String? alt;
-    if (widget.dualCalendar) {
+    if (_o.dualCalendar) {
       final other = _logic.toOther(current);
-      alt = _isGreg && widget.useGeez ? toGeez(other.day) : '${other.day}';
+      alt = _isGreg && _o.useGeez ? toGeez(other.day) : '${other.day}';
     }
 
-    final dual = widget.dualCalendar;
+    final dual = _o.dualCalendar;
     final round =
         dual ? _look.dualDayRadius : (_look.dayRadius ?? m.daySize / 2);
     BorderRadius radius;
@@ -1649,7 +2008,13 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
   }
 
   Widget _buildActions(PickerPalette p, PickerMetrics m, ResolvedText text) {
-    Widget button(String label, Key key, VoidCallback onTap,
+    Widget label(String t, {Color? color, FontWeight? weight}) => Text(t,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+            fontSize: m.buttonFont, fontWeight: weight, color: color));
+
+    Widget button(String text, Key key, VoidCallback onTap,
             {required Color bg,
             required Color fg,
             Color? border,
@@ -1668,75 +2033,88 @@ class _AmharicDatePickerState extends State<AmharicDatePicker> {
           border: border,
           borderWidth: border == null ? 1 : _look.buttonBorderWidth,
           padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 6),
-          builder: (_) => Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: m.buttonFont, fontWeight: weight, color: fg)),
+          builder: (_) => label(text, color: fg, weight: weight),
         );
+
+    // The app's own buttons: with matchAppTheme, or when a style is given.
+    final appButtons = _o.matchAppTheme;
+    Widget today() => appButtons || _o.todayButtonStyle != null
+        ? TextButton(
+            key: const ValueKey('eth-dp-today'),
+            onPressed: _handleJumpToToday,
+            style: _o.todayButtonStyle,
+            child: label(text.today))
+        : button(text.today, const ValueKey('eth-dp-today'), _handleJumpToToday,
+            bg: p.todayBg, fg: p.todayText);
+    Widget cancel() => appButtons || _o.cancelButtonStyle != null
+        ? OutlinedButton(
+            key: const ValueKey('eth-dp-cancel'),
+            onPressed: _handleCancel,
+            style: _o.cancelButtonStyle,
+            child: label(text.cancel))
+        : button(text.cancel, const ValueKey('eth-dp-cancel'), _handleCancel,
+            bg: p.cancelBg,
+            fg: p.cancelText,
+            border: p.cancelBorder,
+            shadow: _look.hardShadow ? p.buttonShadow : null,
+            weight: FontWeight.w500,
+            hPad: 14);
+    Widget save() => appButtons || _o.saveButtonStyle != null
+        ? FilledButton(
+            key: const ValueKey('eth-dp-save'),
+            onPressed: _handleSave,
+            style: _o.saveButtonStyle,
+            child: label(text.save))
+        : button(text.save, const ValueKey('eth-dp-save'), _handleSave,
+            bg: p.saveBg,
+            fg: p.saveText,
+            border: p.saveBorder ?? p.saveBg,
+            gradient: _look.gradientSave
+                ? PickerPalette.tint(p.saveBg,
+                    darker: _o.theme == PickerTheme.abay)
+                : null,
+            shadow: p.buttonShadow,
+            hPad: 16);
 
     return Container(
       decoration: BoxDecoration(
-        color: p.actionsBg,
+        color: _o.popupDecoration?.color ?? p.actionsBg,
         border: Border(
             top: BorderSide(color: p.divider, width: _look.dividerWidth)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        children: [
-          // Both sides are Expanded so the row is always filled and the
-          // Cancel / Save pair sits at the right edge (a loose Flexible here
-          // left its unused share as a gap at the end of the row).
-          if (widget.showTodayButton) ...[
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: button(text.today, const ValueKey('eth-dp-today'),
-                    _handleJumpToToday,
-                    bg: p.todayBg, fg: p.todayText),
+      // Buttons are sized to their labels and never cut short: Cancel / Save
+      // sit at the right edge, Today takes what is left, and each side is
+      // only scaled down when its labels really do not fit.
+      child: LayoutBuilder(builder: (context, c) {
+        final pairMax = _o.showTodayButton ? c.maxWidth * 0.7 : c.maxWidth;
+        return Row(
+          children: [
+            if (_o.showTodayButton)
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: today()),
+                ),
+              )
+            else
+              const Spacer(),
+            if (_o.showActions) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: pairMax),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [cancel(), const SizedBox(width: 8), save()],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
+            ],
           ],
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: widget.showActions
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: button(text.cancel,
-                              const ValueKey('eth-dp-cancel'), _handleCancel,
-                              bg: p.cancelBg,
-                              fg: p.cancelText,
-                              border: p.cancelBorder,
-                              shadow: _look.hardShadow ? p.buttonShadow : null,
-                              weight: FontWeight.w500,
-                              hPad: 14),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: button(text.save,
-                              const ValueKey('eth-dp-save'), _handleSave,
-                              bg: p.saveBg,
-                              fg: p.saveText,
-                              border: p.saveBorder ?? p.saveBg,
-                              gradient: _look.gradientSave
-                                  ? PickerPalette.tint(p.saveBg,
-                                      darker: widget.theme == PickerTheme.abay)
-                                  : null,
-                              shadow: p.buttonShadow,
-                              hPad: 16),
-                        ),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ),
-        ],
-      ),
+        );
+      }),
     );
   }
 }

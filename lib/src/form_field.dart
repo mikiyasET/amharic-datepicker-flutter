@@ -1,5 +1,5 @@
 import 'package:amharic_datepicker_utils/amharic_datepicker_utils.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'amharic_date_picker.dart';
 import 'picker_types.dart';
@@ -12,7 +12,8 @@ import 'picker_types.dart';
 /// with `validator`, `onSaved`, `autovalidateMode` and `Form.reset()`.
 class AmharicDatePickerFormField extends FormField<Object?> {
   /// Creates a date picker form field. The picker options are the same as
-  /// [AmharicDatePicker]'s.
+  /// [AmharicDatePicker]'s, and the ones left `null` also come from the
+  /// app's [AmharicDatePickerTheme].
   AmharicDatePickerFormField({
     super.key,
     super.initialValue,
@@ -23,34 +24,48 @@ class AmharicDatePickerFormField extends FormField<Object?> {
     super.enabled = true,
     ValueChanged<Object?>? onChange,
     bool showTime = false,
-    bool showActions = true,
-    CalendarType calendarType = CalendarType.ethiopian,
+    bool? showActions,
+    CalendarType? calendarType,
     CalendarType? outputFormat,
-    PickerTheme theme = PickerTheme.light,
+    PickerTheme? theme,
     Color? primaryColor,
     CustomColors? customColors,
     bool selectsRange = false,
-    PickerSize size = PickerSize.medium,
+    PickerSize? size,
     String? placeholder,
-    bool allowManualInput = false,
-    bool clearable = false,
-    bool showTodayButton = true,
-    bool showCalendarIcon = true,
+    bool? allowManualInput,
+    bool? clearable,
+    bool? showTodayButton,
+    bool? showCalendarIcon,
     Object? minDate,
     Object? maxDate,
-    bool useGeez = false,
+    bool? useGeez,
     bool readOnly = false,
     FocusNode? focusNode,
     VoidCallback? onFocus,
     VoidCallback? onBlur,
-    bool dualCalendar = false,
+    bool? dualCalendar,
     EthLocale? locale,
-    WeekdayNames weekdayNames = WeekdayNames.english,
+    WeekdayNames? weekdayNames,
     PickerLabels? labels,
-    PickerValueType valueType = PickerValueType.object,
-    int weekStartsOn = 0,
-    HourCycle hourCycle = HourCycle.h12,
+    PickerValueType? valueType,
+    int? weekStartsOn,
+    HourCycle? hourCycle,
     String? semanticLabel,
+    bool? expand,
+    InputDecoration? inputDecoration,
+    TextStyle? inputStyle,
+    Color? iconColor,
+    bool? matchAppTheme,
+    double? width,
+    double? height,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    BoxDecoration? popupDecoration,
+    ButtonStyle? saveButtonStyle,
+    ButtonStyle? cancelButtonStyle,
+    ButtonStyle? todayButtonStyle,
+    bool? closeOnScrollAway,
   }) : super(
           builder: (field) {
             final v = field.value;
@@ -98,6 +113,20 @@ class AmharicDatePickerFormField extends FormField<Object?> {
               hourCycle: hourCycle,
               errorText: field.errorText,
               semanticLabel: semanticLabel,
+              expand: expand,
+              inputDecoration: inputDecoration,
+              inputStyle: inputStyle,
+              iconColor: iconColor,
+              matchAppTheme: matchAppTheme,
+              width: width,
+              height: height,
+              prefixIcon: prefixIcon,
+              suffixIcon: suffixIcon,
+              popupDecoration: popupDecoration,
+              saveButtonStyle: saveButtonStyle,
+              cancelButtonStyle: cancelButtonStyle,
+              todayButtonStyle: todayButtonStyle,
+              closeOnScrollAway: closeOnScrollAway,
             );
           },
         );

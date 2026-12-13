@@ -683,8 +683,9 @@ void main() {
     }
   });
 
-  testWidgets('scrolling the page keeps the popup open; a tap closes it',
-      (tester) async {
+  testWidgets(
+      'closeOnScrollAway off: the popup stays open while the field scrolls '
+      'off screen; a tap closes it', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -695,7 +696,8 @@ void main() {
             const SizedBox(height: 40),
             const Align(
               alignment: Alignment.topLeft,
-              child: AmharicDatePicker(value: tikimt27),
+              child:
+                  AmharicDatePicker(value: tikimt27, closeOnScrollAway: false),
             ),
             for (var i = 0; i < 30; i++)
               SizedBox(height: 60, child: Text('row $i')),

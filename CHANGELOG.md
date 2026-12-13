@@ -8,8 +8,27 @@ Add new entries under **[Unreleased]** as you make changes.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
+### Added
+- `expand`: the field fills the available width, like the fields around it. The popup keeps the `size` width and its placement.
+- `inputDecoration`: draws the field as a Material `TextField` with this decoration, merged with the app's `InputDecorationTheme` (fill, borders, radius, padding, hint, label, prefix icon), instead of the picker's own border, radius, padding and focus glow. The clear and calendar buttons become the suffix; `hintText` and `errorText` default to `placeholder` and `errorText`.
+- `inputStyle` for the field text and `iconColor` for the clear and calendar buttons.
+- App-wide defaults: `AmharicDatePickerThemeData` (a `ThemeExtension` for `ThemeData.extensions`) and the `AmharicDatePickerTheme` widget that overrides it. Options a picker leaves `null` come from the nearest `AmharicDatePickerTheme`, then the extension, then the built-in default. It covers the calendar, language, value type, colors, size and every field and popup style option. `AmharicDatePickerFormField` reads it too.
+- `matchAppTheme`: popup colors from the app's `Theme` (`colorScheme.primary` / `onPrimary`, `surface`, `onSurface`, `outline`, `dividerColor`), with the app's own `FilledButton`, `OutlinedButton` and `TextButton` for Save, Cancel and Today.
+- `popupDecoration` for the popup's background, radius, border and shadow, and `saveButtonStyle`, `cancelButtonStyle` and `todayButtonStyle`.
+- `width` and `height` for the field, and `prefixIcon` and `suffixIcon` (with or without `inputDecoration`; a suffix sits before the clear and calendar buttons).
+- `closeOnScrollAway` (on by default): the popup closes, keeping what was picked, when the page scrolls the field mostly out of view.
+- `AmharicDatePickerFormField` takes all the new options.
+
 ### Changed
+- While the page scrolls, the open popup goes below or above the field, whichever has room, on every scroll and when the keyboard opens, and stays inside the safe area and above the keyboard.
+- The field honours a tight width from its parent (`SizedBox`, `Expanded`) as well as the `size` width.
+- Options that the app theme can set are now nullable on `AmharicDatePicker` and `AmharicDatePickerFormField` (`calendarType`, `theme`, `size`, `showActions`, `clearable` and so on). Leaving one out still gives the same default as before.
 - The package has its own repository, [mikiyasET/amharic-datepicker-flutter](https://github.com/mikiyasET/amharic-datepicker-flutter), and is published by the verified publisher codeabay.com. The Dart utilities moved to [mikiyasET/amharic-datepicker-utils-dart](https://github.com/mikiyasET/amharic-datepicker-utils-dart).
+
+### Fixed
+- The Save, Cancel and Today labels (for example "አስቀምጥ") no longer end in "…" when there is room. Buttons are sized to their labels and only scale down when they really do not fit.
 
 ## [1.3.0] - 2026-12-11
 
