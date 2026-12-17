@@ -99,7 +99,7 @@ add one (for example Noto Sans Ethiopic) to your app's fonts.
 
 `value`, `startDate`, `endDate`, `minDate` and `maxDate` accept:
 
-- an `EthDateValue(year, month, day, {hour, minute, ampm})`: in the calendar shown (or `outputFormat`).
+- an `EthDateValue(year, month, day, {hour, minute, ampm})`: in `calendarType` (or `outputFormat`).
   `hour` is on a 12-hour clock and `ampm` is `'ቀን'` / `'ማታ'` or `'AM'` / `'PM'`. It extends `EthDate`.
 - an `EthDate` / `EthDateTime` (Ethiopian) or `GregDate` / `GregDateTime` (Gregorian)
 - a `DateTime` (its local date and time)
@@ -132,6 +132,8 @@ Options left out come from the app's [`AmharicDatePickerTheme`](#app-wide-defaul
 | `showActions` | `bool` | `true` | The Cancel / Save bar. Changes stay temporary until Save (or a tap outside). |
 | `calendarType` | `CalendarType` | `ethiopian` | Calendar shown. Changing it converts the selection. |
 | `outputFormat` | `CalendarType?` | | Calendar `onChange` emits and `value` is read in, whatever is shown. |
+| `showCalendarSwitch` | `bool` | `false` | Ethiopian / Gregorian switch at the top of the popup, for the user. The selected day and time stay the same, and `onChange` keeps emitting in `calendarType` (or `outputFormat`). |
+| `onCalendarTypeChange` | `ValueChanged<CalendarType>?` | | Called when the user switches the calendar. |
 | `valueType` | `PickerValueType` | `object` | `object` (`EthDateValue`), `date` (`DateTime`) or `iso` (`YYYY-MM-DD` / `YYYY-MM-DDTHH:mm`). |
 | `minDate` / `maxDate` | `Object?` | | Days outside this window are disabled, typed dates too. |
 | `allowManualInput` | `bool` | `false` | Allow typing a date. Off: the field only opens the calendar and never shows a keyboard. |
@@ -142,7 +144,7 @@ Options left out come from the app's [`AmharicDatePickerTheme`](#app-wide-defaul
 | `dualCalendar` | `bool` | `false` | Each day also shows its date in the other calendar, plus a line naming the other calendar's months and a preview of the hovered or selected day. |
 | `locale` | `EthLocale?` | | `am` or `en`: month and weekday names, buttons, period names, tooltips. Default Amharic for Ethiopian, English for Gregorian. Gregorian month names always stay in English. |
 | `weekdayNames` | `WeekdayNames` | `english` | With English: `Sun, Mon …` or `Ehu, Seg …` (`transliterated`). |
-| `labels` | `PickerLabels?` | | Override any text: `today`, `cancel`, `save`, `rangeStart`, `rangeEnd`, `clear`, `openCalendar`, `previous`, `next`, `dayHalf`, `nightHalf`, `otherCalendar`, `months`, `weekdays`, `periods` (keyed by `EthTimePeriod`). |
+| `labels` | `PickerLabels?` | | Override any text: `today`, `cancel`, `save`, `rangeStart`, `rangeEnd`, `clear`, `openCalendar`, `previous`, `next`, `dayHalf`, `nightHalf`, `ethiopianCalendar`, `gregorianCalendar`, `otherCalendar`, `months`, `weekdays`, `periods` (keyed by `EthTimePeriod`). |
 | `weekStartsOn` | `int` | `0` | First column: 0 = Sunday … 6 = Saturday. |
 | `placeholder` | `String?` | | Placeholder of the empty field. |
 | `disabled` | `bool` | `false` | No interaction. |
@@ -270,7 +272,7 @@ MaterialApp(
 )
 ```
 
-`AmharicDatePickerThemeData` covers `calendarType`, `outputFormat`, `locale`, `valueType`,
+`AmharicDatePickerThemeData` covers `calendarType`, `outputFormat`, `showCalendarSwitch`, `locale`, `valueType`,
 `weekdayNames`, `weekStartsOn`, `hourCycle`, `useGeez`, `dualCalendar`, `allowManualInput`,
 `theme`, `matchAppTheme`, `primaryColor`, `customColors`, `size`, `expand`, `width`, `height`,
 `inputDecoration`, `inputStyle`, `iconColor`, `prefixIcon`, `showActions`, `showTodayButton`,

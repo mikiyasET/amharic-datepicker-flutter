@@ -33,12 +33,14 @@ class ResolvedText {
     required this.nightHalf,
     required this.placeholder,
     required this.todayTitle,
+    required this.ethiopianCalendar,
+    required this.gregorianCalendar,
     this.otherCalendar = '',
   });
 
   final String today, cancel, save, rangeStart, rangeEnd, clear, openCalendar;
   final String previous, next, dayHalf, nightHalf, placeholder, todayTitle;
-  final String otherCalendar;
+  final String ethiopianCalendar, gregorianCalendar, otherCalendar;
 
   ResolvedText copyWith({
     String? today,
@@ -54,6 +56,8 @@ class ResolvedText {
     String? nightHalf,
     String? placeholder,
     String? todayTitle,
+    String? ethiopianCalendar,
+    String? gregorianCalendar,
     String? otherCalendar,
   }) =>
       ResolvedText(
@@ -70,6 +74,8 @@ class ResolvedText {
         nightHalf: nightHalf ?? this.nightHalf,
         placeholder: placeholder ?? this.placeholder,
         todayTitle: todayTitle ?? this.todayTitle,
+        ethiopianCalendar: ethiopianCalendar ?? this.ethiopianCalendar,
+        gregorianCalendar: gregorianCalendar ?? this.gregorianCalendar,
         otherCalendar: otherCalendar ?? this.otherCalendar,
       );
 }
@@ -79,6 +85,7 @@ const _textAm = ResolvedText(
   rangeEnd: 'መጨረሻ', clear: 'ቀን አጽዳ', openCalendar: 'ቀን ይምረጡ',
   previous: 'ቀዳሚ', next: 'ቀጣይ', dayHalf: 'ቀን', nightHalf: 'ማታ',
   placeholder: 'ቀን ይምረጡ', todayTitle: 'ዛሬ',
+  ethiopianCalendar: 'የኢትዮጵያ', gregorianCalendar: 'የግሪጎሪያን',
 );
 
 const _textEn = ResolvedText(
@@ -86,6 +93,7 @@ const _textEn = ResolvedText(
   rangeEnd: 'End', clear: 'Clear date', openCalendar: 'Pick date',
   previous: 'Previous', next: 'Next', dayHalf: 'Day', nightHalf: 'Night',
   placeholder: 'Select date', todayTitle: 'Today',
+  ethiopianCalendar: 'Ethiopian', gregorianCalendar: 'Gregorian',
 );
 
 /// Text used when no locale is given: the same as the React component's
@@ -101,6 +109,10 @@ ResolvedText _legacyText(bool isGreg) => (isGreg ? _textEn : _textAm).copyWith(
       nightHalf: 'ማታ',
       placeholder: 'ቀን ይምረጡ / Select Date',
       todayTitle: 'ዛሬ / Today',
+      // Each name in its own language, so the switch reads the same on both
+      // sides.
+      ethiopianCalendar: 'የኢትዮጵያ',
+      gregorianCalendar: 'Gregorian',
     );
 
 /// Everything that depends only on the picker's settings, not its state.
@@ -114,9 +126,14 @@ class PickerLogic {
     this.weekdayNames = WeekdayNames.english,
     this.labels,
     this.hourCycle = HourCycle.h12,
+    this.isHome = true,
   });
 
   final bool isGreg;
+
+  /// Whether this is the app's own calendar, not the one the user switched
+  /// to. [PickerLabels.months] only names the app's.
+  final bool isHome;
   final bool showTime;
   final CalendarType? outputFormat;
   final PickerValueType valueType;
@@ -150,13 +167,15 @@ class PickerLogic {
       next: l?.next,
       dayHalf: l?.dayHalf,
       nightHalf: l?.nightHalf,
+      ethiopianCalendar: l?.ethiopianCalendar,
+      gregorianCalendar: l?.gregorianCalendar,
     );
   }();
 
   /// Month names of the calendar being shown. Gregorian months always keep
   /// their English names, in every locale.
   List<String> get monthNames =>
-      labels?.months ??
+      (isHome ? labels?.months : null) ??
       (isGreg ? gregMonths : (lang == EthLocale.en ? ethMonthsEn : ethMonths));
 
   /// Month names of the other calendar (for the dual-calendar preview).

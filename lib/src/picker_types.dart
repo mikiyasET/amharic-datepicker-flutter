@@ -373,6 +373,8 @@ class PickerLabels {
     this.next,
     this.dayHalf,
     this.nightHalf,
+    this.ethiopianCalendar,
+    this.gregorianCalendar,
     this.otherCalendar,
     this.months,
     this.weekdays,
@@ -412,10 +414,16 @@ class PickerLabels {
   /// How the ማታ (night) option is shown in the time selector.
   final String? nightHalf;
 
+  /// The Ethiopian side of the calendar switch.
+  final String? ethiopianCalendar;
+
+  /// The Gregorian side of the calendar switch.
+  final String? gregorianCalendar;
+
   /// Tag in front of the dual-calendar preview, e.g. "Gregorian".
   final String? otherCalendar;
 
-  /// Names for the calendar being shown (13 Ethiopian or 12 Gregorian).
+  /// Names for the calendar of `calendarType` (13 Ethiopian or 12 Gregorian).
   final List<String>? months;
 
   /// Seven weekday headers, Sunday first.
@@ -438,6 +446,8 @@ class PickerLabels {
       other.next == next &&
       other.dayHalf == dayHalf &&
       other.nightHalf == nightHalf &&
+      other.ethiopianCalendar == ethiopianCalendar &&
+      other.gregorianCalendar == gregorianCalendar &&
       other.otherCalendar == otherCalendar &&
       _listEq(other.months, months) &&
       _listEq(other.weekdays, weekdays) &&
@@ -447,6 +457,7 @@ class PickerLabels {
   int get hashCode => Object.hash(
         today, cancel, save, rangeStart, rangeEnd, clear, openCalendar, //
         previous, next, dayHalf, nightHalf, otherCalendar,
+        ethiopianCalendar, gregorianCalendar,
         months == null ? null : Object.hashAll(months!),
         weekdays == null ? null : Object.hashAll(weekdays!),
         periods == null

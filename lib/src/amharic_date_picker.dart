@@ -47,6 +47,8 @@ class AmharicDatePicker extends StatefulWidget {
     this.showActions,
     this.calendarType,
     this.outputFormat,
+    this.showCalendarSwitch,
+    this.onCalendarTypeChange,
     this.theme,
     this.primaryColor,
     this.customColors,
@@ -118,13 +120,23 @@ class AmharicDatePicker extends StatefulWidget {
   /// [showTime], tapping a day commits at once.
   final bool? showActions;
 
-  /// The calendar shown. When it changes, the held selection is converted so
+  /// The calendar shown, and the one the user starts on with
+  /// [showCalendarSwitch]. When it changes, the held selection is converted so
   /// the same day stays selected.
   final CalendarType? calendarType;
 
   /// The calendar [onChange] emits and [value] is read in, whatever
-  /// [calendarType] shows. Without it, values are in the calendar shown.
+  /// [calendarType] shows. Without it, values are in [calendarType].
   final CalendarType? outputFormat;
+
+  /// Shows an Ethiopian / Gregorian switch at the top of the popup, so the
+  /// user can look at either calendar. The selected day and time stay the
+  /// same. [onChange] keeps emitting in [outputFormat], or in [calendarType]
+  /// without it, and [value] keeps being read that way. Off by default.
+  final bool? showCalendarSwitch;
+
+  /// Called when the user switches the calendar with [showCalendarSwitch].
+  final ValueChanged<CalendarType>? onCalendarTypeChange;
 
   /// Light or dark colors.
   final PickerTheme? theme;
@@ -298,6 +310,8 @@ class _Options {
       : calendarType =
             w.calendarType ?? t.calendarType ?? CalendarType.ethiopian,
         outputFormat = w.outputFormat ?? t.outputFormat,
+        showCalendarSwitch =
+            w.showCalendarSwitch ?? t.showCalendarSwitch ?? false,
         locale = w.locale ?? t.locale,
         valueType = w.valueType ?? t.valueType ?? PickerValueType.object,
         weekdayNames = w.weekdayNames ?? t.weekdayNames ?? WeekdayNames.english,
@@ -333,6 +347,7 @@ class _Options {
 
   final CalendarType calendarType;
   final CalendarType? outputFormat;
+  final bool showCalendarSwitch;
   final EthLocale? locale;
   final PickerValueType valueType;
   final WeekdayNames weekdayNames;
@@ -411,12 +426,24 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
   /// Shapes of the current theme; set at the start of every build.
   PickerLook _look = const PickerLook();
 
-  bool get _isGreg => _o.calendarType == CalendarType.gregorian;
+  /// The calendar the user switched to, or null to show the app's.
+  CalendarType? _switchedTo;
 
-  PickerLogic _makeLogic() => PickerLogic(
-        isGreg: _isGreg,
+  /// The app's calendar: props are read in it.
+  bool get _homeIsGreg => _o.calendarType == CalendarType.gregorian;
+
+  /// The calendar shown.
+  bool get _isGreg =>
+      ((_o.showCalendarSwitch ? _switchedTo : null) ?? _o.calendarType) ==
+      CalendarType.gregorian;
+
+  PickerLogic _makeLogic({bool home = false}) => PickerLogic(
+        isGreg: home ? _homeIsGreg : _isGreg,
+        isHome: home || _isGreg == _homeIsGreg,
         showTime: widget.showTime,
-        outputFormat: _o.outputFormat,
+        // A calendar the user merely looks at doesn't change what is emitted.
+        outputFormat:
+            _o.outputFormat ?? (_o.showCalendarSwitch ? _o.calendarType : null),
         valueType: _o.valueType,
         locale: _o.locale,
         weekdayNames: _o.weekdayNames,
@@ -424,8 +451,13 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
         hourCycle: _o.hourCycle,
       );
 
-  EthDateValue? _norm(Object? v) =>
-      v is _Unset ? null : _logic.normalizeProp(v);
+  /// Reads a prop in the app's calendar and converts it to the one shown.
+  EthDateValue? _norm(Object? v) {
+    if (v == null || v is _Unset) return null;
+    if (_logic.isHome) return _logic.normalizeProp(v);
+    final d = _makeLogic(home: true).normalizeProp(v);
+    return d == null ? null : _logic.convertFromOther(d);
+  }
 
   EthDateValue get _today => _logic.todayValue();
 
@@ -593,12 +625,32 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
   /// Switches to new options; when the calendar changed, converts the held
   /// selection so the same real-world day stays selected.
   void _applyOptions(_Options now) {
-    final old = _o;
+    final wasGreg = _isGreg;
+    // The app changed the calendar: follow it.
+    if (_o.calendarType != now.calendarType) _switchedTo = null;
     _o = now;
+    _applyCalendar(wasGreg);
+  }
+
+  /// The user switched the calendar in the popup.
+  void _switchCalendar(CalendarType type) {
+    _update(() {
+      final wasGreg = _isGreg;
+      // Keep the time on screen (12:00 until one is picked), not just the day.
+      _tempDate = _withShownTime(_tempDate);
+      _tempStart = _withShownTime(_tempStart);
+      _tempEnd = _withShownTime(_tempEnd);
+      _switchedTo = type;
+      _applyCalendar(wasGreg);
+    });
+    widget.onCalendarTypeChange?.call(type);
+  }
+
+  void _applyCalendar(bool wasGreg) {
     _logic = _makeLogic();
     // Re-reading `value` instead would be wrong for a plain
     // {year, month, day}, which carries no hint of its calendar.
-    if (old.calendarType != now.calendarType) {
+    if (wasGreg != _isGreg) {
       EthDateValue? convert(EthDateValue? d) =>
           d == null ? null : _logic.convertFromOther(d);
       _currentDate = convert(_currentDate);
@@ -716,7 +768,9 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
         final screen = MediaQuery.sizeOf(context);
         final usable = _usableScreen();
         final spaceBelow = usable.bottom - bottom;
-        _popupAbove = spaceBelow < 380 && top - usable.top > spaceBelow;
+        // The popup's likely height; it is measured once laid out.
+        final needed = _o.showCalendarSwitch ? 424 : 380;
+        _popupAbove = spaceBelow < needed && top - usable.top > spaceBelow;
         final popupWidth = PickerMetrics.of(_o.size).width;
         const margin = 8.0;
         final overflow = origin.dx + popupWidth - (screen.width - margin);
@@ -1402,11 +1456,18 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
               _buildHeader(p, m, text),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                child: switch (_viewState) {
-                  _ViewState.date => _buildDateView(p, m, text),
-                  _ViewState.month => _buildMonths(p, m),
-                  _ViewState.year => _buildYears(p, m),
-                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_o.showCalendarSwitch) _buildCalendarSwitch(p, m, text),
+                    switch (_viewState) {
+                      _ViewState.date => _buildDateView(p, m, text),
+                      _ViewState.month => _buildMonths(p, m),
+                      _ViewState.year => _buildYears(p, m),
+                    },
+                  ],
+                ),
               ),
               if (widget.showTime && isDate) _buildTimeSection(p, m, text),
               if (_o.showTodayButton || _o.showActions)
@@ -1889,85 +1950,101 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
           }, p, m, ValueKey('eth-dp-year-${_yearRangeStart + i}')),
       ]);
 
+  /// The two-way switch between the Ethiopian and the Gregorian calendar.
+  Widget _buildCalendarSwitch(
+          PickerPalette p, PickerMetrics m, ResolvedText text) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 12),
+        child: _Segment<CalendarType>(
+          key: const ValueKey('eth-dp-calendar-switch'),
+          value: _isGreg ? CalendarType.gregorian : CalendarType.ethiopian,
+          items: {
+            CalendarType.ethiopian: text.ethiopianCalendar,
+            CalendarType.gregorian: text.gregorianCalendar,
+          },
+          enabled: true,
+          palette: p,
+          height: m.controlHeight - 4,
+          fontSize: m.buttonFont,
+          radius: _look.buttonRadius,
+          borderWidth: _look.hardShadow ? 2 : 1,
+          onChanged: _switchCalendar,
+        ),
+      );
+
   Widget _buildTimeSection(
       PickerPalette p, PickerMetrics m, ResolvedText text) {
-    Widget label(String s) => Text(s,
-        style: TextStyle(
-            fontSize: 12.5, fontWeight: FontWeight.w500, color: p.mutedText));
+    Widget label(String s) => Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Text(s,
+              style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: p.mutedText)),
+        );
     return Container(
       decoration: BoxDecoration(
         color: p.timeSectionBg,
         border: Border(
             top: BorderSide(color: p.timeBorder, width: _look.dividerWidth)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: !widget.selectsRange
-          ? Row(children: [_timeInputs(_tempDate, _Target.single, false, p, m)])
+          ? _timeInputs(_tempDate, _Target.single, false, p, m)
           : Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(child: label(text.rangeStart)),
-                    _timeInputs(
-                        _tempStart, _Target.start, _tempStart == null, p, m),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(child: label(text.rangeEnd)),
-                    _timeInputs(_tempEnd, _Target.end, _tempEnd == null, p, m),
-                  ],
-                ),
+                label(text.rangeStart),
+                _timeInputs(
+                    _tempStart, _Target.start, _tempStart == null, p, m),
+                const SizedBox(height: 10),
+                label(text.rangeEnd),
+                _timeInputs(_tempEnd, _Target.end, _tempEnd == null, p, m),
               ],
             ),
     );
   }
 
-  /// Hour : minute : period selectors for one date. With [HourCycle.h24]
-  /// (Gregorian only) a single 00–23 selector replaces hour + AM/PM; the value
-  /// is still stored as 12-hour + AM/PM.
+  /// Hour : minute selectors and the period toggle for one date, in columns
+  /// that fill the popup's width. With [HourCycle.h24] (Gregorian only) a
+  /// single 00–23 selector replaces hour + AM/PM; the value is still stored as
+  /// 12-hour + AM/PM.
   Widget _timeInputs(EthDateValue? d, _Target target, bool disabled,
       PickerPalette p, PickerMetrics m) {
     final ampm = d?.ampm ?? _logic.activeAMPMs[0];
     final hour12 = (d?.hour ?? 0) == 0 ? 12 : d!.hour!;
     String pad2(int n) => n.toString().padLeft(2, '0');
     final name = target.name;
+    final borderWidth = _look.hardShadow ? 2.0 : 1.0;
 
-    final hourSelect = _logic.use24h
-        ? _Select<int>(
-            key: ValueKey('eth-dp-hour-$name'),
-            value: hour24(hour12, ampm),
-            items: {for (var h = 0; h < 24; h++) h: pad2(h)},
-            enabled: !disabled,
-            palette: p,
-            fontSize: m.gridFont,
-            radius: _look.buttonRadius.clamp(0, 10),
-            borderWidth: _look.hardShadow ? 2 : 1,
-            onChanged: (h) {
-              final t = toGregorianTime12h(h);
-              _handleTimeChange(target, hour: t.hour, ampm: t.ampm.label);
-            },
-          )
-        : _Select<int>(
-            key: ValueKey('eth-dp-hour-$name'),
-            value: hour12,
-            items: {for (var h = 1; h <= 12; h++) h: pad2(h)},
-            enabled: !disabled,
-            palette: p,
-            fontSize: m.gridFont,
-            radius: _look.buttonRadius.clamp(0, 10),
-            borderWidth: _look.hardShadow ? 2 : 1,
-            onChanged: (h) => _handleTimeChange(target, hour: h),
-          );
+    Widget number(String field, int value, int first, int last,
+            ValueChanged<int> onChanged) =>
+        _Select<int>(
+          key: ValueKey('eth-dp-$field-$name'),
+          value: value,
+          items: {for (var i = first; i <= last; i++) i: pad2(i)},
+          enabled: !disabled,
+          palette: p,
+          height: m.controlHeight,
+          fontSize: m.gridFont + 1.5,
+          radius: _look.buttonRadius,
+          borderWidth: borderWidth,
+          onChanged: onChanged,
+        );
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        hourSelect,
+        Expanded(
+          flex: 2,
+          child: _logic.use24h
+              ? number('hour', hour24(hour12, ampm), 0, 23, (h) {
+                  final t = toGregorianTime12h(h);
+                  _handleTimeChange(target, hour: t.hour, ampm: t.ampm.label);
+                })
+              : number('hour', hour12, 1, 12,
+                  (h) => _handleTimeChange(target, hour: h)),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(':',
@@ -1976,31 +2053,31 @@ class _AmharicDatePickerState extends State<AmharicDatePicker>
                   color: p.mutedText,
                   fontSize: 14)),
         ),
-        _Select<int>(
-          key: ValueKey('eth-dp-minute-$name'),
-          value: d?.minute ?? 0,
-          items: {for (var i = 0; i < 60; i++) i: pad2(i)},
-          enabled: !disabled,
-          palette: p,
-          fontSize: m.gridFont,
-          radius: _look.buttonRadius.clamp(0, 10),
-          borderWidth: _look.hardShadow ? 2 : 1,
-          onChanged: (v) => _handleTimeChange(target, minute: v),
+        Expanded(
+          flex: 2,
+          child: number('minute', d?.minute ?? 0, 0, 59,
+              (v) => _handleTimeChange(target, minute: v)),
         ),
         if (!_logic.use24h) ...[
-          const SizedBox(width: 6),
-          _Select<String>(
-            key: ValueKey('eth-dp-ampm-$name'),
-            value: _logic.activeAMPMs.contains(ampm)
-                ? ampm
-                : _logic.activeAMPMs[0],
-            items: {for (final a in _logic.activeAMPMs) a: _logic.ampmLabel(a)},
-            enabled: !disabled,
-            palette: p,
-            fontSize: m.gridFont,
-            radius: _look.buttonRadius.clamp(0, 10),
-            borderWidth: _look.hardShadow ? 2 : 1,
-            onChanged: (v) => _handleTimeChange(target, ampm: v),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: _Segment<String>(
+              key: ValueKey('eth-dp-ampm-$name'),
+              value: _logic.activeAMPMs.contains(ampm)
+                  ? ampm
+                  : _logic.activeAMPMs[0],
+              items: {
+                for (final a in _logic.activeAMPMs) a: _logic.ampmLabel(a)
+              },
+              enabled: !disabled,
+              palette: p,
+              height: m.controlHeight,
+              fontSize: m.buttonFont,
+              radius: _look.buttonRadius,
+              borderWidth: borderWidth,
+              onChanged: (v) => _handleTimeChange(target, ampm: v),
+            ),
           ),
         ],
       ],
@@ -2243,7 +2320,7 @@ class _IconBtn extends StatelessWidget {
   }
 }
 
-/// A compact dropdown, styled like the React picker's `<select>`.
+/// A hour or minute dropdown that fills its column.
 class _Select<T> extends StatelessWidget {
   const _Select({
     super.key,
@@ -2252,6 +2329,7 @@ class _Select<T> extends StatelessWidget {
     required this.onChanged,
     required this.enabled,
     required this.palette,
+    required this.height,
     required this.fontSize,
     required this.radius,
     required this.borderWidth,
@@ -2262,6 +2340,7 @@ class _Select<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool enabled;
   final PickerPalette palette;
+  final double height;
   final double fontSize;
   final double radius;
   final double borderWidth;
@@ -2269,28 +2348,33 @@ class _Select<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = palette;
+    final r = BorderRadius.circular(radius.clamp(0, height / 2));
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Container(
-        height: 30,
-        padding: const EdgeInsets.only(left: 8, right: 4),
+        height: height,
         decoration: BoxDecoration(
           color: p.selectBg,
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: r,
           border: Border.all(color: p.selectBorder, width: borderWidth),
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<T>(
             value: items.containsKey(value) ? value : items.keys.first,
             isDense: true,
+            isExpanded: true,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.only(left: 14, right: 4),
             menuMaxHeight: 280,
             dropdownColor: p.selectBg,
             borderRadius: BorderRadius.circular(radius.clamp(0, 12)),
             iconSize: 16,
+            icon: const Icon(Icons.keyboard_arrow_down_rounded),
             iconEnabledColor: p.weekday,
-            style: DefaultTextStyle.of(
-              context,
-            ).style.copyWith(fontSize: fontSize, color: p.selectText),
+            style: DefaultTextStyle.of(context).style.copyWith(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w600,
+                color: p.selectText),
             onChanged: enabled
                 ? (v) {
                     if (v != null) onChanged(v);
@@ -2298,9 +2382,99 @@ class _Select<T> extends StatelessWidget {
                 : null,
             items: [
               for (final e in items.entries)
-                DropdownMenuItem<T>(value: e.key, child: Text(e.value)),
+                DropdownMenuItem<T>(
+                  value: e.key,
+                  alignment: Alignment.center,
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown, child: Text(e.value, maxLines: 1)),
+                ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A two-way toggle that fills its column: the period (AM / PM, ቀን / ማታ)
+/// and the calendar switch.
+class _Segment<T> extends StatelessWidget {
+  const _Segment({
+    super.key,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    required this.enabled,
+    required this.palette,
+    required this.height,
+    required this.fontSize,
+    required this.radius,
+    required this.borderWidth,
+  });
+
+  final T value;
+  final Map<T, String> items;
+  final ValueChanged<T> onChanged;
+  final bool enabled;
+  final PickerPalette palette;
+  final double height;
+  final double fontSize;
+  final double radius;
+  final double borderWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final double r = radius.clamp(0, height / 2);
+    final double inner = (r - 2).clamp(0, height);
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: p.selectBg,
+          borderRadius: BorderRadius.circular(r),
+          border: Border.all(color: p.selectBorder, width: borderWidth),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final e in items.entries)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  enabled: enabled,
+                  selected: e.key == value,
+                  child: _HoverBox(
+                    onTap: !enabled
+                        ? null
+                        : () {
+                            if (e.key != value) onChanged(e.key);
+                          },
+                    radius: inner,
+                    color: e.key == value ? p.saveBg : null,
+                    hoverColor: e.key == value
+                        ? null
+                        : Color.alphaBlend(
+                            p.primary.withValues(alpha: 0.10), p.selectBg),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    builder: (_) => Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(e.value,
+                            maxLines: 1,
+                            style: TextStyle(
+                                fontSize: fontSize,
+                                fontWeight: FontWeight.w600,
+                                color:
+                                    e.key == value ? p.saveText : p.mutedText)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

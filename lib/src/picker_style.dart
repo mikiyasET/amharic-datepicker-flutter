@@ -1093,6 +1093,7 @@ class PickerMetrics {
     required this.gridFont,
     required this.buttonFont,
     required this.inputVPadding,
+    required this.controlHeight,
   });
 
   factory PickerMetrics.of(PickerSize size) => switch (size) {
@@ -1107,7 +1108,8 @@ class PickerMetrics {
             weekdayFont: 11,
             gridFont: 12.5,
             buttonFont: 12,
-            inputVPadding: 7),
+            inputVPadding: 7,
+            controlHeight: 34),
         PickerSize.medium => const PickerMetrics._(
             width: 320,
             daySize: 36,
@@ -1119,7 +1121,8 @@ class PickerMetrics {
             weekdayFont: 12,
             gridFont: 13.5,
             buttonFont: 13,
-            inputVPadding: 9),
+            inputVPadding: 9,
+            controlHeight: 38),
         PickerSize.large => const PickerMetrics._(
             width: 360,
             daySize: 40,
@@ -1131,10 +1134,14 @@ class PickerMetrics {
             weekdayFont: 13,
             gridFont: 14.5,
             buttonFont: 13.5,
-            inputVPadding: 11),
+            inputVPadding: 11,
+            controlHeight: 42),
       };
 
   final double width, daySize, dualDayHeight, dayFont, altDayFont;
   final double inputFont, pillFont, weekdayFont, gridFont, buttonFont;
   final double inputVPadding;
+
+  /// Height of the time selectors and the period toggle.
+  final double controlHeight;
 }

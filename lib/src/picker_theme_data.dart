@@ -34,6 +34,7 @@ class AmharicDatePickerThemeData
   const AmharicDatePickerThemeData({
     this.calendarType,
     this.outputFormat,
+    this.showCalendarSwitch,
     this.locale,
     this.valueType,
     this.weekdayNames,
@@ -70,6 +71,9 @@ class AmharicDatePickerThemeData
 
   /// See [AmharicDatePicker.outputFormat].
   final CalendarType? outputFormat;
+
+  /// See [AmharicDatePicker.showCalendarSwitch].
+  final bool? showCalendarSwitch;
 
   /// See [AmharicDatePicker.locale].
   final EthLocale? locale;
@@ -164,6 +168,7 @@ class AmharicDatePickerThemeData
     return AmharicDatePickerThemeData(
       calendarType: other.calendarType ?? calendarType,
       outputFormat: other.outputFormat ?? outputFormat,
+      showCalendarSwitch: other.showCalendarSwitch ?? showCalendarSwitch,
       locale: other.locale ?? locale,
       valueType: other.valueType ?? valueType,
       weekdayNames: other.weekdayNames ?? weekdayNames,
@@ -203,6 +208,7 @@ class AmharicDatePickerThemeData
   AmharicDatePickerThemeData copyWith({
     CalendarType? calendarType,
     CalendarType? outputFormat,
+    bool? showCalendarSwitch,
     EthLocale? locale,
     PickerValueType? valueType,
     WeekdayNames? weekdayNames,
@@ -236,6 +242,7 @@ class AmharicDatePickerThemeData
       AmharicDatePickerThemeData(
         calendarType: calendarType ?? this.calendarType,
         outputFormat: outputFormat ?? this.outputFormat,
+        showCalendarSwitch: showCalendarSwitch ?? this.showCalendarSwitch,
         locale: locale ?? this.locale,
         valueType: valueType ?? this.valueType,
         weekdayNames: weekdayNames ?? this.weekdayNames,

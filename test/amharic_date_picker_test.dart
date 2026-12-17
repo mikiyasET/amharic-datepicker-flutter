@@ -51,6 +51,13 @@ Future<void> tapOutside(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Taps one side of a two-way toggle.
+Future<void> toggle(WidgetTester tester, String key, String item) async {
+  await tester.tap(find.descendant(
+      of: find.byKey(ValueKey(key)), matching: find.text(item)));
+  await tester.pumpAndSettle();
+}
+
 Future<void> choose(WidgetTester tester, String selectKey, String item) async {
   await tester.tap(find.byKey(ValueKey(selectKey)));
   await tester.pumpAndSettle();
@@ -355,7 +362,7 @@ void main() {
     expect(find.text('ቀን'), findsWidgets);
     await choose(tester, 'eth-dp-hour-single', '10');
     await choose(tester, 'eth-dp-minute-single', '05');
-    await choose(tester, 'eth-dp-ampm-single', 'ማታ');
+    await toggle(tester, 'eth-dp-ampm-single', 'ማታ');
     await tester.tap(saveBtn);
     await tester.pumpAndSettle();
     expect(emitted,
